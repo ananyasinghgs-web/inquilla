@@ -1,26 +1,454 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand-purple: #6d42c7;
+  --brand-purple-dark: #5832a8;
+  --brand-purple-soft: #f5f2fc;
+  --brand-purple-tint: #ece5fa;
+  --brand-purple-border: #dcd2f2;
+  --ink-black: #15131b;
+  --ink-surface: #1e1b26;
+  --ink-muted: #565066;
+  --surface-white: #ffffff;
+  --surface-subtle: #faf9fc;
+  --hairline: #e8e4ef;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand: var(--brand-purple);
+  --color-brand-dark: var(--brand-purple-dark);
+  --color-brand-soft: var(--brand-purple-soft);
+  --color-brand-tint: var(--brand-purple-tint);
+  --color-ink: var(--ink-black);
+  --color-ink-surface: var(--ink-surface);
+  --color-ink-muted: var(--ink-muted);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-hairline: var(--hairline);
+  --font-sans: var(--font-inter), "Inter", Arial, sans-serif;
+  --font-display: var(--font-jakarta), "Plus Jakarta Sans", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--surface-white);
+  color: var(--ink-black);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Visible accessible focus indicators */
+:where(a, button, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--brand-purple);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
+}
+
+.dark-section :where(a, button, [tabindex="0"]):focus-visible {
+  outline-color: #c4b0f2;
+}
+
+/* Subtle header scroll surface */
+.site-header {
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(12px);
+  border-block-end: 1px solid transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.site-header.is-scrolled {
+  border-block-end-color: var(--hairline);
+  box-shadow: 0 1px 0 rgb(21 19 27 / 0.03);
+}
+
+/* Temporarily suspend transitions while measuring inline navbar fit */
+.site-header.is-measuring,
+.site-header.is-measuring * {
+  transition: none !important;
+}
+
+.header-inner > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.site-header .menu-button {
+  anchor-name: --menu-button;
+}
+
+/* Collapsed (narrow) layout: popover menu */
+.site-header .site-menu {
+  position: fixed;
+  inset: auto;
+  inset-block-start: 4.5rem;
+  inset-block-start: anchor(--menu-button bottom);
+  inset-inline-end: 1rem;
+  inline-size: min(86dvw, 22rem);
+  max-inline-size: calc(100dvw - 2rem);
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 5.5rem);
+  margin: 0.5rem 0 0;
+  padding: 0.75rem;
+  overflow: auto;
+  border: 1px solid var(--hairline);
+  border-radius: 0.875rem;
+  background: var(--surface-white);
+  box-shadow: 0 18px 44px rgb(21 19 27 / 0.12);
+}
+
+.site-header .site-menu::backdrop {
+  background: rgb(21 19 27 / 0.16);
+}
+
+/* Fallback hide before popover polyfill loads */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+/* Wide (inline) layout */
+.site-header.is-wide .menu-button {
+  display: none;
+}
+
+.site-header.is-wide .site-menu {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header.is-wide .site-menu::backdrop {
+  display: none;
+}
+
+.site-header.is-wide .dropdown-list[popover] {
+  position: absolute;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline;
+  inset: auto;
+  height: auto;
+  inline-size: max-content;
+  min-inline-size: 16.5rem;
+  margin-block-start: 0.5rem;
+  padding: 0.5rem;
+  overflow: visible;
+  border: 1px solid var(--hairline);
+  border-radius: 0.875rem;
+  background: var(--surface-white);
+  box-shadow: 0 20px 48px rgb(21 19 27 / 0.1);
+}
+
+/* Hover bridge across the gap between trigger and submenu popover */
+.site-header.is-wide .dropdown-list::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  block-size: 0.625rem;
+}
+
+.site-header.is-wide .dropdown-list:not(:is(:popover-open, .\:popover-open)) {
+  display: none;
+}
+
+.site-header.is-wide .dropdown-list:is(:popover-open, .\:popover-open) {
+  display: grid;
+  gap: 0.125rem;
+}
+
+@supports not (position-area: block-end) {
+  .site-header.is-wide .dropdown-list[popover] {
+    position: fixed;
+    margin: 0;
+  }
+}
+
+/* Optional discrete popover entry/exit transitions */
+@media (prefers-reduced-motion: no-preference) {
+  .site-header .site-menu,
+  .site-header.is-wide .dropdown-list[popover] {
+    transition:
+      opacity 0.18s ease-out,
+      translate 0.18s ease-out,
+      display 0.18s ease-out,
+      overlay 0.18s ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  .site-header .site-menu:not(:is(:popover-open, .\:popover-open)),
+  .site-header.is-wide .dropdown-list[popover]:not(:is(:popover-open, .\:popover-open)) {
+    opacity: 0;
+    translate: 0 -0.25rem;
+  }
+
+  @starting-style {
+    .site-header .site-menu:is(:popover-open, .\:popover-open),
+    .site-header.is-wide .dropdown-list[popover]:is(:popover-open, .\:popover-open) {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+
+  .site-header.is-wide .site-menu {
+    opacity: 1;
+    translate: 0 0;
+    transition: none;
+  }
+}
+
+/* Current nav link hook (uses non-color underline shape) */
+.site-header .nav-link[aria-current="page"] {
+  color: var(--brand-purple);
+  position: relative;
+}
+
+.site-header.is-wide .nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  inset-block-end: 0.15rem;
+  border-block-end: 2px solid var(--brand-purple);
+}
+
+/* Workspace tabs — single-row scrollable tablist with edge fade masks */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.studio-tablist {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: 2rem;
+}
+
+.studio-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .studio-tablist {
+    --fade-size: 2.5rem;
+    --fade-dir: right;
+    --fade-start-pos: 0;
+    --fade-end-pos: 100%;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to var(--fade-dir), black, transparent)
+        var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to var(--fade-dir), transparent, black)
+        var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: reveal-fade-start linear both, hide-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+
+  .studio-tablist:dir(rtl) {
+    --fade-dir: left;
+    --fade-start-pos: 100%;
+    --fade-end-pos: 0;
+  }
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+.studio-tab {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  color: var(--ink-muted);
+  transition: color 0.16s ease;
+}
+
+.studio-tab:hover {
+  color: var(--ink-black);
+}
+
+.studio-tab[aria-selected="true"] {
+  color: var(--brand-purple);
+}
+
+.studio-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  border-block-end: 2.5px solid var(--brand-purple);
+}
+
+/* Force-colors accessibility safeguards */
+@media (forced-colors: active) {
+  .studio-tab[aria-selected="true"]::after,
+  .site-header.is-wide .nav-link[aria-current="page"]::after {
+    border-block-end-color: Highlight;
+  }
+}
+
+/* Subtle decorative scroll-entry lift (progressive enhancement only) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes subtle-rise {
+      from {
+        opacity: 0.25;
+        translate: 0 18px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    .reveal-on-scroll {
+      animation: subtle-rise auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+/* ==========================================================================
+   Phase 2 SaaS Application Shell: Native Modal <dialog> & Mobile Drawer
+   (Scoped strictly to .app-dialog and .app-drawer; public website untouched)
+   ========================================================================== */
+
+dialog.app-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.app-dialog::backdrop {
+  background: rgb(21 19 27 / 0.42);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Native scroll-snap mobile navigation drawer */
+.app-drawer {
+  --drawer-width: min(19.5rem, 84dvw, 100dvw - 24px);
+  --drawer-backdrop: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.app-drawer::backdrop {
+  background: #15131b;
+  opacity: calc(var(--drawer-backdrop) * 0.48);
+}
+
+.app-drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.app-drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.app-drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.app-drawer-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  background: #ffffff;
+  color: #15131b;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+  border-inline-end: 1px solid var(--hairline);
+}
+
+.app-drawer-sheet::-webkit-scrollbar {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  .app-drawer {
+    timeline-scope: --app-drawer-fade;
+    animation: app-drawer-fade-backdrop linear both;
+    animation-timeline: --app-drawer-fade;
+  }
+
+  .app-drawer-scroller {
+    scroll-timeline: --app-drawer-fade x;
+  }
+
+  @keyframes app-drawer-fade-backdrop {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
 }
