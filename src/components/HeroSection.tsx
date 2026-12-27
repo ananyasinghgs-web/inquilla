@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileText, AlertCircle } from "lucide-react";
 
 export function HeroSection() {
@@ -28,13 +29,19 @@ export function HeroSection() {
             and strengthen every section with purpose.
           </p>
 
-          <div className="mt-9 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
+          <div className="mt-9 flex flex-col items-center justify-center gap-3.5 sm:flex-row sm:flex-wrap">
+            <Link
+              href="/dashboard"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#6D42C7] px-6 py-3 text-sm font-medium text-white shadow-sm hover:bg-[#5832A8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6D42C7] transition-colors sm:w-auto"
+            >
+              <span>Go to Dashboard</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
             <a
               href="#workspaces"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#6D42C7] px-6 py-3 text-sm font-medium text-white hover:bg-[#5832A8] transition-colors sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#DCD2F2] bg-white px-6 py-3 text-sm font-medium text-[#15131B] hover:border-[#6D42C7] hover:bg-[#F5F2FC] transition-colors sm:w-auto"
             >
               <span>Explore workspaces</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
               href="#navigator"
